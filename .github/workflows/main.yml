@@ -1,0 +1,47 @@
+name: AI Auto Fix CI
+
+on: [push]
+
+jobs:
+  test-and-fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pytest requests
+
+      - name: Run tests (first attempt)
+        id: first_test
+        continue-on-error: true
+        run: pytest > test_results.log 2>&1
+
+      - name: Call AI to fix code if tests failed
+        if: steps.first_test.outcome == 'failure'
+        run: |
+          echo "Tests failed. Attempting AI fix..."
+          python .github/scripts/fix_code.py
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+
+      - name: Run tests (second attempt)
+        if: steps.first_test.outcome == 'failure'
+        id: second_test
+        run: pytest
+
+      - name: Report final status
+        run: |
+          if [ "${{ steps.first_test.outcome }}" == "success" ]; then
+            echo "All tests passed on the first attempt!"
+          elif [ "${{ steps.second_test.outcome }}" == "success" ]; then
+            echo "AI successfully fixed the code!"
+          else
+            echo "AI could not fix the code. Manual intervention required."
+            exit 1
+          f
