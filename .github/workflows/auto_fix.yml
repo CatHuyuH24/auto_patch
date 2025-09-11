@@ -4,6 +4,9 @@ name: AI Auto Fix CI
 
 on: [push]
 
+permissions:
+  contents: write
+
 jobs:
   test-and-fix:
     runs-on: ubuntu-latest
@@ -45,7 +48,7 @@ jobs:
             git commit -m "fix: AI automatically fixed test failures"
             git push
           fi
-
+          
       - name: 7. Run tests (second attempt after fix)
         if: steps.first_test.outcome == 'failure'
         id: second_test
