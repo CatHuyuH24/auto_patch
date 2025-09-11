@@ -7,6 +7,9 @@
 3. Lấy API của Gemini và lưu vào GitHub Secrects, tên là AI_API_KEY
 4. Thêm tập tin Actions như trong hướng dẫn vào repo
 5. Nhờ Gemini Pro 2.5 tạo ra phần code và phần test script (cung cấp toàn bộ phần yêu cầu lab 5)
+6. Tiến hành tạo các push request để kiểm tra
+7. Gặp lỗi và sửa lỗi
+8. Hoàn chỉnh lab, hoàn chỉnh báo cáo
 
 ## Các prompt đã sử dụng
 
