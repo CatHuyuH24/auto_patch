@@ -4,7 +4,7 @@ def add(a, b):
   """
   This function is supposed to add two numbers.
   """
-  return a * b  # Bug: nhân thay vì cộng
+  return a + b
 
 def subtract(a, b):
   """
