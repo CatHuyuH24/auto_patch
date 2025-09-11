@@ -1,3 +1,5 @@
+# .github/workflows/auto_fix.yml
+
 name: AI Auto Fix CI
 
 on: [push]
@@ -6,42 +8,56 @@ jobs:
   test-and-fix:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out code
-        uses: actions/checkout@v3
+      - name: 1. Check out code
+        uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - name: 2. Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: pip install pytest requests
+      - name: 3. Install dependencies
+        run: pip install pytest requests google-generativeai
 
-      - name: Run tests (first attempt)
+      - name: 4. Run tests (first attempt)
         id: first_test
-        continue-on-error: true
+        continue-on-error: true # Rất quan trọng: Tiếp tục chạy dù step này lỗi
         run: pytest > test_results.log 2>&1
 
-      - name: Call AI to fix code if tests failed
+      - name: 5. Call AI to fix code if tests failed
         if: steps.first_test.outcome == 'failure'
-        run: |
-          echo "Tests failed. Attempting AI fix..."
-          python .github/scripts/fix_code.py
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
+        run: |
+          echo "🚨 Tests failed. Attempting AI fix..."
+          python .github/scripts/fix_code.py
 
-      - name: Run tests (second attempt)
+      - name: 6. Commit the fix if AI provided one
+        if: steps.first_test.outcome == 'failure'
+        run: |
+          git config --global user.name 'GitHub Actions AI Bot'
+          git config --global user.email 'actions-bot@github.com'
+          git add calculator.py
+          # Kiểm tra xem có thay đổi không trước khi commit
+          if git diff --staged --quiet; then
+            echo "AI did not produce a change. Skipping commit."
+          else
+            git commit -m "fix: AI automatically fixed test failures"
+            git push
+          fi
+
+      - name: 7. Run tests (second attempt after fix)
         if: steps.first_test.outcome == 'failure'
         id: second_test
         run: pytest
 
-      - name: Report final status
+      - name: 8. Report final status
         run: |
           if [ "${{ steps.first_test.outcome }}" == "success" ]; then
-            echo "All tests passed on the first attempt!"
+            echo "✅ All tests passed on the first attempt!"
           elif [ "${{ steps.second_test.outcome }}" == "success" ]; then
-            echo "AI successfully fixed the code!"
+            echo "✅ AI successfully fixed the code and all tests passed!"
           else
-            echo "AI could not fix the code. Manual intervention required."
+            echo "❌ AI could not fix the code. Manual intervention required."
             exit 1
-          f
+          fi
