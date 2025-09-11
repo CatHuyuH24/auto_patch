@@ -15,3 +15,4 @@
 ## Các khó khăn và hướng giải quyết
 
 - Định dạng file auto_fix.yml trong tài liệu khi copy trực tiếp vào GitHub tập tin `.yml` bị lỗi thụt dòng -> Cho ChatGPT định dạng lại toàn bộ tập tin
+- File auto_fix.yml không có write permission -> kết hợp với Copilot của GitHub, phân tích lỗi log Actions và đưa ra giải pháp
