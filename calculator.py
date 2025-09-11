@@ -1,14 +1,15 @@
+```python
 # calculator.py
 
 def add(a, b):
   """
-  This function is supposed to add two numbers,
-  but it contains a deliberate bug.
+  This function is supposed to add two numbers.
   """
-  return a - b # <<< LỖI CỐ TÌNH NẰM Ở ĐÂY
+  return a + b
 
 def subtract(a, b):
   """
   This function subtracts two numbers.
   """
   return a - b
+```
